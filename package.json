@@ -1,0 +1,36 @@
+{
+  "name": "proyecto-linguaviva",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "build": "vite build",
+    "dev": "node server.js --dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maiykt/LinguaViva.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/maiykt/LinguaViva/issues"
+  },
+  "homepage": "https://github.com/maiykt/LinguaViva#readme",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "express": "^5.3.0",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
+  }
+}
