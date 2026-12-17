@@ -547,7 +547,7 @@ progress::-webkit-progress-value {
   display: flex;
   margin: 22px auto;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1280px) {
   header nav,
   footer nav {
     display: none;
@@ -646,5 +646,16 @@ progress::-webkit-progress-value {
   }
   .panel.row {
     flex-wrap: wrap;
+  }
+}
+@media print {
+  header,
+  footer,
+  button.btn,
+  main section > p {
+    display: none !important;
+  }
+  .gradient {
+    box-shadow: none;
   }
 }

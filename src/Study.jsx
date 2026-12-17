@@ -1,3 +1,4 @@
+import { Microphone } from "./Practice";
 import React, { useState, useEffect } from "react";
 import { Volume2, Trophy, Heart, Lightbulb, Flag } from "lucide-react";
 import { courses, meanings, nextQuestion, units, shuffle } from "./catalog";
@@ -110,11 +111,16 @@ function Summary({ result, user, onRepeat }) {
           </article>
           <a
             className="btn"
-            href={"#leccion/" + course + "/" + (test ? 0 : 1 - unit)}
+            href={
+              "#leccion/" +
+              course +
+              "/" +
+              (test ? 0 : (unit + 1) % units.length)
+            }
           >
             {test
               ? "Empezar curso"
-              : unit
+              : unit === units.length - 1
                 ? "Volver a la primera lección"
                 : "Continuar a la siguiente lección"}{" "}
             →
@@ -339,7 +345,10 @@ export default function Study({ course, unit, test, user, setUser }) {
                   {plays}/3
                 </div>
               ) : (
-                <button onClick={() => alert(target)}>Ver traducción</button>
+                <>
+                  <button onClick={() => alert(target)}>Ver traducción</button>
+                  <Microphone key={id} lang={c.lang} target={c.words[id]} />
+                </>
               )}
             </div>
           </div>

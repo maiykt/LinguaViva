@@ -1,7 +1,9 @@
+import { extra } from "./extension.js";
 export const meanings =
   "Buenos días|Muchas gracias|Hasta mañana|¿Cómo está usted?|Me llamo Ana|Mucho gusto|Por favor|Lo siento|Buenas noches (al dormir)|Hasta luego|Quiero agua|¿Cuánto cuesta?|¿Dónde está la estación?|Necesito ayuda|No entiendo|¿Puede repetirlo?|Tengo hambre|Un café, por favor|¿Qué hora es?|Me gustaría reservar una mesa".split(
     "|",
   );
+meanings.push(...extra.es.split("|"));
 const rows = [
   [
     "en-GB",
@@ -48,9 +50,14 @@ export const courses = rows.map(([lang, name, text]) => ({
   lang,
   name,
   code: lang.slice(3),
-  words: text.split("|"),
+  words: [...text.split("|"), ...extra[lang.slice(0, 2)].split("|")],
 }));
-export const units = ["Saludos y presentaciones", "De viaje y en el café"];
+export const units = [
+  "Saludos y presentaciones",
+  "De viaje y en el café",
+  "Familia y rutina",
+  "En el hotel",
+];
 export const categories = [
   "Dudas gramaticales",
   "Intercambio de idiomas",
@@ -76,7 +83,9 @@ export function nextQuestion(history, test, unit) {
     id,
     choices: shuffle([
       id,
-      ...shuffle(range(20).filter((i) => i !== id)).slice(0, 3),
+      ...shuffle(
+        range(test ? 20 : meanings.length).filter((i) => i !== id),
+      ).slice(0, 3),
     ]),
   };
 }

@@ -4,8 +4,8 @@ import { courses, meanings, nextQuestion } from "../src/catalog.js";
 import { xp, accuracy } from "../src/core.js";
 test("Cada pregunta tiene una única respuesta correcta en ambos sentidos", () => {
   for (const list of [meanings, ...courses.map((c) => c.words)]) {
-    assert.equal(list.length, 20);
-    assert.equal(new Set(list).size, 20);
+    assert.equal(list.length, 40);
+    assert.equal(new Set(list).size, 40);
   }
 });
 test("El diagnóstico alterna dificultad sin repetir frases", () => {

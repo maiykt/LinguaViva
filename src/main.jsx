@@ -18,6 +18,8 @@ import { courses } from "./catalog";
 import { api, day, seconds, streak } from "./core";
 import { Auth, Profile } from "./Account";
 import Forum from "./Forum";
+import { Practice } from "./Practice";
+import { League, Certificate, Pass } from "./Community";
 import Study from "./Study";
 const links = {
   inicio: "Inicio",
@@ -25,6 +27,7 @@ const links = {
   prueba: "Prueba tu nivel",
   metodo: "Metodología",
   planes: "Planes",
+  tutor: "Conversación",
   comunidad: "Comunidad",
 };
 function Home({ user }) {
@@ -100,7 +103,7 @@ function Home({ user }) {
             {courses.map((c, i) => (
               <a className="card course" href={"#leccion/" + i} key={c.code}>
                 <b className="code">{c.code}</b>
-                <h3>{c.name}</h3>2 lecciones · Nivel inicial
+                <h3>{c.name}</h3>4 lecciones · Nivel inicial
                 <strong className="between">
                   Empezar <ArrowRight />
                 </strong>
@@ -142,6 +145,10 @@ function Home({ user }) {
   );
 }
 function App() {
+  const [features, configure] = useState({});
+  useEffect(() => {
+    api("features").then(configure);
+  }, []);
   const [user, setUser] = useState(undefined),
     [route, setRoute] = useState(location.hash.slice(1) || "inicio"),
     [open, toggle] = useState(false);
@@ -171,7 +178,7 @@ function App() {
       {label}
     </a>
   ));
-  const props = { user, setUser };
+  const props = { user, setUser, features };
   let content = <Home user={user} />;
   if (
     ["registro", "acceso", "recuperar"].includes(page) ||
@@ -179,6 +186,10 @@ function App() {
   )
     content = <Auth key={page} page={page} {...props} />;
   if (page === "perfil" && user) content = <Profile {...props} />;
+  if (page === "tutor") content = <Practice {...props} />;
+  if (page === "liga")
+    content = user ? <League user={user} /> : <Auth page="acceso" {...props} />;
+  if (page === "constancia") content = <Certificate key={index} code={index} />;
   if (page === "comunidad") content = <Forum user={user} />;
   if (["leccion", "prueba"].includes(page))
     content = (
@@ -186,7 +197,7 @@ function App() {
         key={route}
         {...props}
         course={courses[Number(index)] ? Number(index) : 1}
-        unit={unit === "1" ? 1 : 0}
+        unit={page === "leccion" && /^[1-3]$/.test(unit) ? Number(unit) : 0}
         test={page === "prueba"}
       />
     );
@@ -205,6 +216,7 @@ function App() {
             Empezar ahora →
           </a>
         </article>
+        <Pass {...props} />
       </section>
     );
   return (

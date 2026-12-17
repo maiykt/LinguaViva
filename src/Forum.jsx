@@ -147,6 +147,16 @@ export default function Forum({ user }) {
               </div>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
+              {user?.admin && (
+                <button
+                  onClick={() =>
+                    confirm("¿Eliminar debate?") &&
+                    mutate("moderate", { id: p.id })
+                  }
+                >
+                  Eliminar debate
+                </button>
+              )}
               <button
                 className={p.voted ? "active" : "soft"}
                 onClick={() => mutate("vote", { id: p.id })}
@@ -163,6 +173,16 @@ export default function Forum({ user }) {
                       <b>{c.author}</b>
                       <br />
                       {c.body}
+                      {user?.admin && (
+                        <button
+                          onClick={() =>
+                            confirm("¿Eliminar comentario?") &&
+                            mutate("moderate", { id: p.id, comment: i })
+                          }
+                        >
+                          Eliminar comentario
+                        </button>
+                      )}
                     </article>
                   ))}
                   <form

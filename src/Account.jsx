@@ -1,8 +1,9 @@
+import { Issue } from "./Community";
 import React, { useState } from "react";
 import { Clock, MessagesSquare, Award, Eye, Share2 } from "lucide-react";
 import { courses, units } from "./catalog";
 import { api, go, day, xp, seconds, accuracy, streak } from "./core";
-export function Auth({ page, setUser }) {
+export function Auth({ page, setUser, features }) {
   const register = page === "registro",
     reset = page === "recuperar";
   const [visible, show] = useState(false),
@@ -58,7 +59,48 @@ export function Auth({ page, setUser }) {
               {!register && !reset ? "!" : ""}
             </h2>
             <p>Aprende a tu ritmo y mantén tu racha activa hoy mismo.</p>
+            {location.search.includes("auth=") && (
+              <p>
+                Acceso social fallido o correo ya registrado. Usa tu método de
+                acceso original.
+              </p>
+            )}
+            {!reset && (
+              <div className="row">
+                {features.google && (
+                  <a className="btn soft" href="/oauth/google">
+                    Google
+                  </a>
+                )}
+                {features.apple && (
+                  <a className="btn soft" href="/oauth/apple">
+                    Apple
+                  </a>
+                )}
+              </div>
+            )}
             <form onSubmit={submit}>
+              {register && features.mail && (
+                <label>
+                  Verificación del correo
+                  <input name="pin" required pattern="[0-9]{6}" />
+                  <button
+                    type="button"
+                    onClick={async (e) => {
+                      try {
+                        await api("email-code", {
+                          email: e.currentTarget.form.elements.email.value,
+                        });
+                        setError("Código enviado. Revisa tu correo.");
+                      } catch (e) {
+                        setError(e.message);
+                      }
+                    }}
+                  >
+                    Enviar código al correo indicado
+                  </button>
+                </label>
+              )}
               {register && (
                 <label>
                   Nombre
@@ -116,7 +158,10 @@ export function Auth({ page, setUser }) {
                 →
               </button>
             </form>
-            <p>Tu nombre será visible cuando publiques en la comunidad.</p>
+            <p>
+              Tu nombre será visible en la liga y cuando publiques en la
+              comunidad.
+            </p>
           </>
         )}
       </article>
@@ -211,7 +256,10 @@ export function Profile({ user, setUser }) {
     <section className="wrap section">
       <article className="gradient between">
         <div>
-          <small>Plan gratuito · {points} EXP</small>
+          <small>
+            {user.proUntil > Date.now() ? "Plan Pro" : "Plan gratuito"} ·{" "}
+            {points} EXP
+          </small>
           <h2>{name}</h2>
           {user.location} · Miembro desde {day(user.since)}
         </div>
@@ -287,12 +335,15 @@ export function Profile({ user, setUser }) {
       </div>
       <div className="columns">
         <aside>
+          <a className="btn soft" href="#liga">
+            Liga semanal y amigos →
+          </a>
           <h3>Progreso por idioma</h3>
           {active.map((c) => {
             const passed = units.map((_, u) =>
               c.list.some((r) => !r.test && r.unit === u && accuracy(r) >= 70),
             );
-            const score = passed.filter(Boolean).length * 50;
+            const score = (passed.filter(Boolean).length * 100) / units.length;
             return (
               <article key={c.code}>
                 <h3 className="between">
@@ -310,6 +361,7 @@ export function Profile({ user, setUser }) {
                     <em>{passed[u] ? "Repasar" : "Practicar"} →</em>
                   </a>
                 ))}
+                {score === 100 && <Issue course={c.i} />}
               </article>
             );
           })}

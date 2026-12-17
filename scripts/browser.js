@@ -4,7 +4,14 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { meanings } from "../src/catalog.js";
 const server = spawn(process.execPath, ["server.js"], {
-  env: { ...process.env, PORT: "3094", DB_FILE: ":memory:" },
+  env: {
+    ...process.env,
+    NODE_ENV: "test",
+    SMTP_URL: "",
+    OPENAI_API_KEY: "",
+    PORT: "3094",
+    DB_FILE: ":memory:",
+  },
 });
 let browser;
 try {
@@ -38,6 +45,11 @@ try {
     await click("Continuar →");
   }
   await page.getByText("+35 EXP").waitFor();
+  await route("liga");
+  await page.getByText("Bronce · 35 EXP").waitFor();
+  await route("tutor");
+  await click("Siguiente frase →");
+  await page.getByText("Merci beaucoup").waitFor();
   await route("comunidad");
   await click("+ Abrir nuevo foro");
   await field("title", "Tema nuevo");
@@ -61,6 +73,9 @@ try {
     "leccion/1",
     "comunidad",
     "planes",
+    "liga",
+    "tutor",
+    "leccion/1/3",
     "acceso",
   ]) {
     await route(hash);
