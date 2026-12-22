@@ -32,7 +32,26 @@ try {
   const field = (name, value) =>
     page.locator("[name=" + name + "]").fill(value);
   await route("inicio");
-  await page.waitForSelector(".poster");
+  const checkVideo = async () => {
+    await page.waitForFunction(
+      () => document.querySelector(".picture video")?.currentTime > 0,
+    );
+    assert.ok(
+      await page
+        .locator(".picture video")
+        .evaluate(
+          (video) =>
+            video.muted &&
+            video.loop &&
+            video.playsInline &&
+            video.videoWidth > 0 &&
+            video.offsetWidth === video.parentElement.offsetWidth &&
+            video.offsetHeight === video.parentElement.offsetHeight,
+        ),
+      "El vídeo debe reproducirse en silencio dentro del marco",
+    );
+  };
+  await checkVideo();
   await page.screenshot({ path: "home.png" });
   await route("registro");
   await field("email", "test@example.com");
@@ -129,6 +148,32 @@ try {
   await field("title", "Nuestro viaje");
   await click("Guardar cambios");
   await page.getByText("Nuestro viaje").waitFor();
+  await click("Traducción");
+  await field("title", "Traducción de prueba");
+  await field("sentences", "Good morning");
+  await field("translations", "Buenos días");
+  await click("Publicar");
+  await page.getByText("Traducción de prueba", { exact: true }).waitFor();
+  await click("Prueba de nivel");
+  await field("title", "Evaluación de prueba");
+  await page.getByLabel("Ejercicio", { exact: true }).fill("They ___ ready.");
+  await page.getByLabel("Solución", { exact: true }).fill("are");
+  await page
+    .getByLabel("Explicación de la respuesta", { exact: true })
+    .fill("They usa are.");
+  await click("Publicar");
+  await page.getByText("Evaluación de prueba", { exact: true }).waitFor();
+  await route("idioma/0");
+  await click("Traducción de prueba");
+  await page.getByLabel("Tu traducción al español").fill("Buenos días");
+  await click("Ver resultados");
+  await page.getByText("1 de 1 aciertos").waitFor();
+  await route("idioma/0");
+  await click("Evaluación de prueba");
+  await page.getByLabel("Tu respuesta").fill("are");
+  await click("Ver resultados");
+  await page.getByText("1 de 1 aciertos").waitFor();
+  await route("admin");
   await click("Noticias y eventos");
   await field("title", "Día de lectura");
   await field("body", "Prueba del boletín");
@@ -187,6 +232,7 @@ try {
     "practicar/1/1/2",
   ]) {
     await route(hash);
+    if (hash === "inicio") await checkVideo();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -4,15 +4,17 @@ export function GrammarEditor({ lesson, change }) {
   const questions = lesson.questions || [];
   return (
     <>
-      <label>
-        Explicación gramatical
-        <textarea
-          rows={5}
-          maxLength={3000}
-          value={lesson.grammar || ""}
-          onChange={(e) => change({ grammar: e.target.value })}
-        />
-      </label>
+      {lesson.type !== "test" && (
+        <label>
+          Explicación gramatical
+          <textarea
+            rows={5}
+            maxLength={3000}
+            value={lesson.grammar || ""}
+            onChange={(e) => change({ grammar: e.target.value })}
+          />
+        </label>
+      )}
       {questions.map((question, i) => (
         <div className="card" key={i}>
           {Object.entries({
@@ -56,7 +58,9 @@ export function GrammarEditor({ lesson, change }) {
             })
           }
         >
-          + Añadir ejercicio gramatical
+          {lesson.type === "test"
+            ? "+ Añadir pregunta"
+            : "+ Añadir ejercicio gramatical"}
         </button>
       )}
     </>

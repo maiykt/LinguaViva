@@ -71,7 +71,15 @@ function Home({ user }) {
         </div>
         <div className="poster">
           <div className="picture">
-            <img src="/3.jpg" alt="Estudiante practicando idiomas en casa" />
+              <video
+                src="/study.mp4"
+                poster="/3.jpg"
+                aria-label="Video de estudio"
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
             <b>Hello!</b>
             <b>
               <AudioLines /> Bonjour!

@@ -1,4 +1,5 @@
 import { guard, env, requireUser } from "./config.js";
+import { lessonTypes } from "../src/lessons/types.js";
 import { validateContent } from "./chapters.js";
 
 export function installAdmin({ app, query, field }) {
@@ -101,7 +102,28 @@ WHERE (SELECT count(*) FROM json_each(NEW.data,'$.comments') n WHERE n.value=j.v
           Date.now(),
         );
     } else {
-      const content = JSON.stringify(validateContent(course, req.body));
+      const { type = "mixed", translations = [] } = req.body;
+      guard(Object.hasOwn(lessonTypes, type) && typeof type === "string");
+      const { quiz, pairs } = lessonTypes[type];
+      const data = validateContent(
+        course,
+        quiz
+          ? { ...req.body, sentences: [] }
+          : ["translation", "conversation"].includes(type)
+            ? { ...req.body, questions: [], grammar: "" }
+            : req.body,
+        { quiz, allowWords: pairs },
+      );
+      if (quiz) guard(data.questions.length, "Añade al menos una pregunta.");
+      if (pairs) {
+        guard(
+          Array.isArray(translations) &&
+            translations.length === data.sentences.length,
+          "Escribe una respuesta por cada línea.",
+        );
+        data.translations = translations.map((line) => field(line, 180));
+      }
+      const content = JSON.stringify({ ...data, type });
       if (id)
         query("UPDATE editorial SET course=?,content=? WHERE id=?").run(
           course,

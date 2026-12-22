@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { courses, shuffle } from "../catalog";
 import { speak } from "../core";
-import { gap, tokens, normalize } from "./exercises";
+import { gap, tokens, normalize, writtenAnswer } from "./exercises";
 export const modes = [
   {
     name: "Dictado",
@@ -20,14 +20,6 @@ export const modes = [
     description: "Recuerda la expresión antes de revelar la respuesta.",
   },
 ];
-function writtenAnswer(text) {
-  return text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/\p{P}/gu, "")
-    .trim()
-    .replace(/\s+/g, " ");
-}
 function Question({ text, lang, index, mode, translation, next }) {
   const [value, set] = useState(""),
     [checked, check] = useState(false),

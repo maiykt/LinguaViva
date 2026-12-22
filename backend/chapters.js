@@ -32,12 +32,13 @@ function clean(value, max) {
 export function validateContent(
   course,
   { title, sentences, grammar = "", questions = [] },
+  { quiz = false, allowWords = false } = {},
 ) {
   guard(
     Number.isInteger(course) &&
       courses[course] &&
       Array.isArray(sentences) &&
-      sentences.length >= 1 &&
+      sentences.length >= (quiz ? 0 : 1) &&
       sentences.length <= 10,
   );
   guard(
@@ -52,7 +53,7 @@ export function validateContent(
     sentences: sentences.map((s) => {
       const phrase = clean(s, 180);
       guard(
-        tokens(phrase, courses[course].lang).length >= 2,
+        tokens(phrase, courses[course].lang).length >= (allowWords ? 1 : 2),
         "Cada frase necesita dos palabras como mínimo.",
       );
       return phrase;

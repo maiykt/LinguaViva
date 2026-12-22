@@ -4,6 +4,15 @@ export function tokens(sentence, lang) {
     ...new Intl.Segmenter(lang, { granularity: "word" }).segment(sentence),
   ].filter((t) => t.isWordLike);
 }
+// Written responses preserve accents and word boundaries.
+export function writtenAnswer(text) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\p{P}/gu, "")
+    .trim()
+    .replace(/\s+/g, " ");
+}
 export function normalize(text) {
   return text
     .normalize("NFKC")

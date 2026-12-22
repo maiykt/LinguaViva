@@ -264,6 +264,11 @@ export function Profile({ user, setUser }) {
           {user.location} · Miembro desde {day(user.since)}
         </div>
         <div className="row">
+          {user.admin && (
+            <a className="btn" href="#admin">
+              Crear lecciones
+            </a>
+          )}
           <button className="soft" onClick={() => toggle(!edit)}>
             Editar perfil
           </button>

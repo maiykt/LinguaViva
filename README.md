@@ -23,8 +23,14 @@ Abre [LinguaViva](http://127.0.0.1:3000). Para servir la versión compilada, det
 - `src/main.jsx` contiene navegación por hash, portada y plan gratuito. `Account`, `Forum` y `Study` agrupan las vistas de cada área.
 - `src/catalog.js` reúne las traducciones por índice, las categorías y la selección de preguntas. Mantén las listas alineadas con meanings al editar. `src/core.js` contiene las métricas, la lectura en voz alta y el cliente HTTP.
 - `server.js` inicializa la base, gestiona sesiones mediante cookies HttpOnly y expone las rutas JSON bajo /api. Las contraseñas usan scrypt con sal individual. La base local queda excluida de Git.
-- `DESIGN.md` recoge la guía visual suministrada. Los recursos de public provienen del diseño de inicio de Stitch.
+- `DESIGN.md` recoge la guía visual suministrada. Las imágenes de `public` proceden del diseño de inicio de Stitch. El vídeo de estudio se añadió por separado.
 - Ejecuta `npm test` para validar el catálogo y la puntuación. Tras compilar, `node scripts/browser.js` usa Microsoft Edge instalado y una base en memoria en el puerto 3094. Genera home.png como captura local.
+
+## Vídeo de portada
+
+El componente Home de `src/main.jsx` reproduce [study.mp4](public/study.mp4) en bucle, en silencio y dentro de la página. La imagen `public/3.jpg` aparece mientras carga el vídeo. El marco sobre la racha mantiene una proporción de 1,35. En `src/style.css`, `object-fit: cover` recorta los bordes del vídeo vertical sin deformarlo.
+
+Para sustituirlo, reemplaza el archivo en `public`, conserva el nombre y ejecuta `npm run build`. Vite copia el MP4 al directorio de distribución. La prueba de Edge comprueba la reproducción y el ajuste al marco en escritorio y móvil.
 
 ## Tipos de lección y material personalizado
 
@@ -43,10 +49,16 @@ Configura OPENAI_API_KEY y OPENAI_MODEL en el servidor como se describe en [prod
 
 Para asignar el panel a una cuenta local existente, desde la raíz ejecuta `npm run admin -- correo@ejemplo.com` con su correo real. El comando escribe ADMIN_USER_ID en .env, excluido de Git. Reinicia el servidor y vuelve a iniciar sesión. En producción usa el gestor de secretos. Nunca asignes el permiso a un ID futuro. La autorización se comprueba en el servidor.
 
-- **Administración → Lecciones** permite publicar, editar o eliminar lecciones complementarias por idioma. Puedes copiarlas desde tu propia biblioteca o crearlas manualmente. Las copias son independientes. No modifica las cuatro unidades base que intervienen en las puntuaciones y constancias ni da acceso a bibliotecas privadas de terceros.
+- **Administración → Crear y editar lecciones** permite publicar, editar o eliminar lecciones complementarias por idioma. También puedes entrar por Perfil → Crear lecciones. Elige práctica mixta, dictado, completar huecos, ordenar palabras, tarjetas de memoria, traducción, conversación, gramática o prueba de nivel. En tarjetas, traducción y conversación escribe una respuesta por línea, en el mismo orden que las frases. La prueba muestra aciertos y correcciones, sin asignar un nivel oficial. Los alumnos encontrarán el contenido en Idiomas → idioma elegido → Lecciones del equipo. Puedes copiarlas desde tu propia biblioteca o crearlas manualmente. Las copias son independientes. No modifica las cuatro unidades base que intervienen en las puntuaciones y constancias ni da acceso a bibliotecas privadas de terceros.
 - **Noticias / Eventos** muestra anuncios y encuentros en la zona horaria del lector. En el panel, deja la fecha vacía para una noticia o elige fecha y hora para un evento.
 - **Registro del foro** conserva autor visible, texto, tema y fecha de publicaciones y comentarios, con entradas adicionales al eliminarlos. Las entradas previas disponibles se importan una vez. No se recuperan textos eliminados antes de esta actualización. No se registran borradores, archivos ni conversaciones con el tutor. El registro es privado para administración, admite búsqueda y paginación y no caduca automáticamente. Antes de abrir el servicio al público define y comunica una política de conservación y acceso, incluyendo las copias de seguridad.
 - Las pruebas cubren permisos, retirada de comentarios y debates, altas y cambios de contenido, reconocimiento de un PDF escaneado y validación del capítulo mediante una respuesta simulada. Para probar un proveedor real usa material autorizado y controla el consumo de la API.
+
+### Mantenimiento del editor
+
+- `src/lessons/types.js` define los nueve tipos que comparten el editor y el servidor. Las lecciones antiguas sin tipo se abren como práctica mixta.
+- `src/Editorial.jsx` gestiona la edición y la vista del alumno. `Trainer.jsx` dirige las actividades de frases, `Grammar.jsx` los ejercicios con explicación y `CustomQuiz.jsx` las traducciones, conversaciones y pruebas escritas.
+- `backend/admin.js` valida el tipo, las preguntas y la correspondencia entre frases y respuestas antes de guardar en la tabla `editorial`. Las respuestas escritas se comparan sin distinguir mayúsculas ni puntuación. Se conservan las tildes y las separaciones entre palabras.
 
 ## Conversación, comunidad y Pro
 

@@ -258,9 +258,9 @@ small.mint {
   overflow: hidden;
   border-radius: 14px;
 }
-.picture img {
+.picture video {
   width: 100%;
-  height: 110%;
+  height: 100%;
   object-fit: cover;
   position: absolute;
   bottom: 0;

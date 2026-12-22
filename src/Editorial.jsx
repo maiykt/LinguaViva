@@ -3,6 +3,8 @@ import { courses } from "./catalog";
 import { api } from "./core";
 import { Trainer, modes } from "./lessons/Trainer";
 import { Grammar, GrammarEditor } from "./lessons/Grammar";
+import { lessonTypes, typeOfLesson } from "./lessons/types";
+import { CustomQuiz } from "./lessons/CustomQuiz";
 import "./editorial.css";
 
 const dateText = (ms) =>
@@ -37,8 +39,8 @@ export function CourseExtras({ course }) {
         {list.map((item) => (
           <a className="card course" key={item.id} href={"#clase/" + item.id}>
             <small>
-              {item.sentences.length} frases · {item.questions.length}{" "}
-              ejercicios de gramática
+              {typeOfLesson(item).name} ·{" "}
+              {item.sentences.length || item.questions.length} actividades
             </small>
             <h3>{item.title}</h3>
             <strong>Estudiar →</strong>
@@ -59,9 +61,26 @@ export function ClassPage({ id }) {
         <a href="#idiomas">Volver</a>
       </p>
     );
-  if (mode !== null)
+  const type = lesson.type || "mixed";
+  const selected = typeOfLesson(lesson).mode ?? mode;
+  if (["translation", "conversation", "test"].includes(type))
     return (
-      <Trainer {...lesson} mode={mode} back={"#idioma/" + lesson.course} />
+      <section className="narrow">
+        <a href={"#idioma/" + lesson.course}>← Volver al curso</a>
+        <h2>{lesson.title}</h2>
+        <CustomQuiz lesson={lesson} />
+      </section>
+    );
+  if (selected !== null)
+    return (
+      <>
+        <Grammar lesson={lesson} />
+        <Trainer
+          {...lesson}
+          mode={selected}
+          back={"#idioma/" + lesson.course}
+        />
+      </>
     );
   return (
     <section className="wrap section school">
@@ -69,11 +88,12 @@ export function ClassPage({ id }) {
       <h1>{lesson.title}</h1>
       <Grammar lesson={lesson} />
       <div className="grid">
-        {modes.map(({ name }, i) => (
-          <button key={i} className="card" onClick={() => select(i)}>
-            {name} →
-          </button>
-        ))}
+        {type === "mixed" &&
+          modes.map(({ name }, i) => (
+            <button key={i} className="card" onClick={() => select(i)}>
+              {name} →
+            </button>
+          ))}
       </div>
     </section>
   );
@@ -184,6 +204,8 @@ function Manager({ section }) {
   const news = section === "news";
   const empty = {
     course: 0,
+    type: "mixed",
+    translations: [],
     title: "",
     sentences: [],
     questions: [],
@@ -195,6 +217,7 @@ function Manager({ section }) {
     [message, notify] = useState(""),
     [busy, wait] = useState(false),
     [mine, list] = useState([]);
+  const kind = typeOfLesson(draft);
   const patch = (changes) => set({ ...draft, ...changes });
   useEffect(() => {
     if (!news)
@@ -222,7 +245,7 @@ function Manager({ section }) {
       const { title, course, grammar, questions, sentences } = await api(
         "lessons/" + id,
       );
-      set({ title, course, grammar, questions, sentences });
+      set({ ...empty, title, course, grammar, questions, sentences });
     } catch (e) {
       notify(e.message);
     }
@@ -233,7 +256,19 @@ function Manager({ section }) {
         className="card editor"
         onSubmit={(e) => {
           e.preventDefault();
-          save(draft);
+          save(
+            news
+              ? draft
+              : {
+                  ...draft,
+                  sentences: draft.sentences
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                  translations: (draft.translations || [])
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                },
+          );
         }}
       >
         <h3>
@@ -242,6 +277,27 @@ function Manager({ section }) {
         </h3>
         {!news && (
           <>
+            <fieldset className="kind-picker">
+              <legend>¿Qué tipo de lección quieres crear?</legend>
+              {Object.entries(lessonTypes).map(([id, info]) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={info === kind}
+                  onClick={() =>
+                    patch({
+                      type: id,
+                      ...(info.quiz && !draft.questions.length
+                        ? { questions: [{ prompt: "", answer: "", why: "" }] }
+                        : {}),
+                    })
+                  }
+                >
+                  {info.name}
+                </button>
+              ))}
+              <p>{kind.hint}</p>
+            </fieldset>
             <a href="#personalizadas">Importar libro y generar con IA →</a>
             <select
               aria-label="Copiar de biblioteca"
@@ -319,19 +375,41 @@ function Manager({ section }) {
           </>
         ) : (
           <>
-            <label>
-              Frases · de 1 a 10, una por línea
-              <textarea
-                required
-                name="sentences"
-                rows="5"
-                value={draft.sentences.join("\n")}
-                onChange={(e) =>
-                  patch({ sentences: e.target.value.split("\n") })
-                }
-              />
-            </label>
-            <GrammarEditor lesson={draft} change={patch} />
+            {!kind.quiz && (
+              <label>
+                {draft.type === "conversation" ? "Preguntas" : "Frases"} · de 1
+                a 10, una por línea
+                <textarea
+                  required
+                  name="sentences"
+                  rows="5"
+                  value={draft.sentences.join("\n")}
+                  onChange={(e) =>
+                    patch({ sentences: e.target.value.split("\n") })
+                  }
+                />
+              </label>
+            )}
+            {kind.pairs && (
+              <label>
+                {draft.type === "conversation"
+                  ? "Respuestas modelo"
+                  : "Traducciones al español"}{" "}
+                · una por línea, en el mismo orden
+                <textarea
+                  required
+                  name="translations"
+                  rows={5}
+                  value={(draft.translations || []).join("\n")}
+                  onChange={(e) =>
+                    patch({ translations: e.target.value.split("\n") })
+                  }
+                />
+              </label>
+            )}
+            {!["translation", "conversation"].includes(draft.type) && (
+              <GrammarEditor lesson={draft} change={patch} />
+            )}
           </>
         )}
         <button className="btn" disabled={busy}>
@@ -349,7 +427,7 @@ function Manager({ section }) {
             <small>
               {news
                 ? dateText(row.date || row.created)
-                : courses[row.course].name}
+                : courses[row.course].name + " · " + typeOfLesson(row).name}
             </small>
             <h3>{row.title}</h3>
             <button
@@ -386,7 +464,7 @@ export function Admin({ user }) {
       <h1>Panel de administración</h1>
       <div className="row chips">
         {Object.entries({
-          editorial: "Lecciones",
+          editorial: "Crear y editar lecciones",
           news: "Noticias y eventos",
           log: "Registro del foro",
         }).map(([id, title]) => (
