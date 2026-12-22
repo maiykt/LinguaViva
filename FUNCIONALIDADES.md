@@ -167,4 +167,14 @@ Con Edge instalado, ejecuta `npm run build` y después `node scripts/screenshots
 - Las pruebas de capítulos usan respuestas simuladas. Para probar un proveedor real, usa material autorizado y controla el consumo de la API.
 - Consulta la [guía de producción](deploy/README.md) y la [plantilla de configuración](config.example.env) para habilitar los servicios externos.
 
-Cuando añadas una función, actualiza su sección en esta guía con la ruta de acceso, los pasos de uso, los permisos y los límites. Mantén la presentación y el arranque rápido en el README.
+### Documentación antes de subir cambios
+
+En cada entrega, revisa las funciones nuevas, modificadas o retiradas y actualiza esta guía en la sección correspondiente. Incluye la ruta de acceso, los pasos de uso, los permisos y los límites. Mantén la presentación y el arranque rápido en el README. [AGENTS.md](AGENTS.md) recoge esta regla para futuras sesiones de Codex.
+
+Para subidas manuales, [scripts/pre-push](scripts/pre-push) avisa si encuentra cambios de la aplicación sin cambios en la guía. El aviso no bloquea la subida ni redacta texto. En una nueva copia de Windows puedes instalarlo con el siguiente comando de PowerShell si no tienes ya un hook propio y usas el directorio predeterminado de Git.
+
+```powershell
+if (-not (Test-Path .git/hooks/pre-push)) {
+    Copy-Item scripts/pre-push .git/hooks/pre-push
+}
+```

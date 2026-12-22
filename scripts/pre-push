@@ -1,0 +1,17 @@
+#!/bin/sh
+# Advisory only. Git can detect file changes, but cannot judge their meaning.
+while read -r local_ref local_sha remote_ref remote_sha
+do
+  case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+  case "$remote_sha" in
+    *[!0]*) base="$remote_sha" ;;
+    *) base=$(git merge-base "$local_sha" refs/remotes/origin/main 2>/dev/null) || base="" ;;
+  esac
+  if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+    echo "LinguaViva: revisa FUNCIONALIDADES.md antes de publicar nuevas funciones." >&2
+  elif git diff --quiet "$base" "$local_sha" -- FUNCIONALIDADES.md &&
+       ! git diff --quiet "$base" "$local_sha" -- src backend public scripts server.js package.json config.example.env; then
+    echo "LinguaViva: $remote_ref incluye cambios sin actualizar FUNCIONALIDADES.md. Si cambia el uso, documentalo." >&2
+  fi
+done
+exit 0
