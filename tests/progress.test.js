@@ -70,6 +70,84 @@ test(
       });
     const a = await register("Ana"),
       b = await register("Luis");
+    const payload = {
+      course: 0,
+      lessons: [
+        { title: "Book club", sentences: ["This sentence stays private."] },
+      ],
+    };
+    await call("lessons", payload, "", 401);
+    const {
+      data: [id],
+    } = await call("lessons", payload, a.cookie);
+    const path = "lessons/" + id;
+    await call(path, undefined, b.cookie, 400);
+    await call(path + "/share", { body: "Mensaje" }, b.cookie, 400);
+    const shared = await call(path + "/share", { body: "Mensaje" }, a.cookie);
+    assert.equal((await call(path, undefined, b.cookie)).data.mine, false);
+    assert.equal(
+      (await call(path + "/share", { body: "Mensaje" }, a.cookie)).data,
+      shared.data,
+    );
+    assert.ok(
+      !JSON.stringify((await call("posts")).data).includes(
+        "This sentence stays private",
+      ),
+    );
+    await call("admin/log", undefined, b.cookie, 403);
+    await call(
+      "admin/news",
+      { title: "Test", body: "News", date: null },
+      b.cookie,
+      403,
+    );
+    await call(
+      "comment",
+      { id: shared.data, body: "Texto eliminado" },
+      b.cookie,
+    );
+    await call("moderate", { id: shared.data, comment: 0 }, a.cookie);
+    await call(path + "/hide", {}, a.cookie);
+    const log = (await call("admin/log", undefined, a.cookie)).data;
+    assert.deepEqual(
+      log
+        .filter((item) => item.body === "Texto eliminado")
+        .map((item) => item.kind),
+      ["Comentario retirado", "Comentario"],
+    );
+    assert.ok(
+      log.some(
+        (item) => item.kind === "Tema retirado" && item.body === "Mensaje",
+      ),
+    );
+    await call(
+      "admin/editorial",
+      { ...payload.lessons[0], course: 0 },
+      a.cookie,
+    );
+    const published = (await call("editorial")).data[0];
+    await call(
+      "admin/editorial",
+      { ...published, title: "Título corregido" },
+      a.cookie,
+    );
+    assert.equal((await call("editorial")).data[0].title, "Título corregido");
+    await call("admin/editorial", { id: published.id, remove: true }, a.cookie);
+    assert.equal((await call("editorial")).data.length, 0);
+    await call(
+      "admin/news",
+      { title: "Encuentro", body: "Aprende", date: Date.now() },
+      a.cookie,
+    );
+    const event = (await call("news")).data[0];
+    await call("admin/news", { id: event.id, remove: true }, a.cookie);
+    assert.equal((await call("news")).data.length, 0);
+    await call(path, undefined, b.cookie, 400);
+    const second = await call(path + "/share", { body: "Compartir" }, a.cookie);
+    await call("moderate", { id: second.data }, a.cookie);
+    await call(path, undefined, b.cookie, 400);
+    await call(path + "/delete", {}, a.cookie);
+    await call(path, undefined, a.cookie, 400);
     await call("tutor", {}, "", 401);
     await call("checkout", {}, a.cookie, 400);
     await call("moderate", { id: 1 }, b.cookie, 400);

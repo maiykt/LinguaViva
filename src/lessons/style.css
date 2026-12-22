@@ -1,0 +1,119 @@
+.school {
+  overflow-wrap: anywhere;
+}
+.school .course {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+}
+.school .course strong {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.school .course:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px #111c2d12;
+}
+.school .course svg:not(.code) {
+  padding: 0;
+  background: none;
+}
+.school .course:nth-child(3n + 1) .code {
+  background: #ffdad2;
+}
+.unit-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 32px 0 48px;
+}
+.unit-tabs button {
+  background: white;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  padding: 18px;
+}
+.unit-tabs button[aria-pressed="true"] {
+  background: #e0faf6;
+  border-color: var(--green);
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.editor select {
+  max-width: 100%;
+}
+.editor textarea,
+.editor input {
+  background: #f5f6fc;
+}
+.editor summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.editor .panel {
+  margin: 0;
+}
+.upload {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  background: #e0faf6;
+  border: 1px dashed var(--green);
+  padding: 22px;
+  border-radius: 14px;
+  color: var(--green);
+}
+.upload input {
+  max-width: 100%;
+  background: white;
+}
+.task {
+  margin-top: 24px;
+}
+.task .soft,
+.task .active {
+  margin: 4px;
+}
+.school .btn,
+.task .btn {
+  white-space: normal;
+  text-align: center;
+}
+@media (min-width: 1281px) {
+  nav a {
+    padding: 8px;
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 800px) {
+  .unit-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .unit-tabs button {
+    padding: 12px;
+  }
+  .school .three {
+    gap: 14px;
+  }
+  .school h1 {
+    font-size: 2rem;
+  }
+  .school .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .school .btn.coral {
+    padding: 12px 18px;
+  }
+}

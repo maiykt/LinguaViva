@@ -20,6 +20,10 @@ import { Auth, Profile } from "./Account";
 import Forum from "./Forum";
 import { Practice } from "./Practice";
 import { League, Certificate, Pass } from "./Community";
+import { Course, UnitTrainer } from "./lessons/Course";
+import { Library, Material } from "./lessons/Library";
+import "./lessons/style.css";
+import { Admin, News, ClassPage } from "./Editorial";
 import Study from "./Study";
 const links = {
   inicio: "Inicio",
@@ -27,7 +31,9 @@ const links = {
   prueba: "Prueba tu nivel",
   metodo: "Metodología",
   planes: "Planes",
+  personalizadas: "Lecciones personalizadas",
   tutor: "Conversación",
+  noticias: "Noticias / Eventos",
   comunidad: "Comunidad",
 };
 function Home({ user }) {
@@ -101,11 +107,11 @@ function Home({ user }) {
           <h2>¿Qué idioma quieres aprender hoy?</h2>
           <div className="grid">
             {courses.map((c, i) => (
-              <a className="card course" href={"#leccion/" + i} key={c.code}>
+              <a className="card course" href={"#idioma/" + i} key={c.code}>
                 <b className="code">{c.code}</b>
-                <h3>{c.name}</h3>4 lecciones · Nivel inicial
+                <h3>{c.name}</h3>4 unidades · Nivel inicial
                 <strong className="between">
-                  Empezar <ArrowRight />
+                  Ver actividades <ArrowRight />
                 </strong>
               </a>
             ))}
@@ -172,8 +178,11 @@ function App() {
     }
   }, [route, user?.id]);
   if (user === undefined) return <p>Cargando LinguaViva…</p>;
-  const [page, index, unit] = route.split("/");
-  const nav = Object.entries(links).map(([key, label]) => (
+  const [page, index, unit, mode] = route.split("/");
+  const selected = courses[Number(index)] ? Number(index) : 1;
+  const nav = Object.entries(
+    user?.admin ? { ...links, admin: "Administración" } : links,
+  ).map(([key, label]) => (
     <a key={key} href={"#" + key} className={page === key ? "active" : ""}>
       {label}
     </a>
@@ -185,13 +194,40 @@ function App() {
     (page === "perfil" && !user)
   )
     content = <Auth key={page} page={page} {...props} />;
+  if (page === "noticias") content = <News />;
+  if (page === "admin") content = <Admin user={user} />;
+  if (page === "clase") content = <ClassPage key={index} id={index} />;
   if (page === "perfil" && user) content = <Profile {...props} />;
-  if (page === "tutor") content = <Practice {...props} />;
+  if (page === "idioma" || (page === "leccion" && unit === undefined))
+    content = <Course key={selected} course={selected} user={user} />;
+  if (page === "practicar")
+    content = (
+      <UnitTrainer
+        key={route}
+        course={selected}
+        unit={/^[0-3]$/.test(unit) ? Number(unit) : 0}
+        mode={/^[0-3]$/.test(mode) ? Number(mode) : 0}
+      />
+    );
+  if (page === "personalizadas")
+    content = (
+      <Library
+        features={features}
+        key={route}
+        user={user}
+        initialCourse={index ? selected : 0}
+      />
+    );
+  if (page === "material" && /^\d+$/.test(index))
+    content = <Material user={user} id={index} key={route} />;
+  if (page === "tutor")
+    content = <Practice key={selected} initialCourse={selected} {...props} />;
   if (page === "liga")
     content = user ? <League user={user} /> : <Auth page="acceso" {...props} />;
   if (page === "constancia") content = <Certificate key={index} code={index} />;
-  if (page === "comunidad") content = <Forum user={user} />;
-  if (["leccion", "prueba"].includes(page))
+  if (page === "comunidad")
+    content = <Forum key={route} focus={Number(index)} user={user} />;
+  if (page === "prueba" || (page === "leccion" && unit !== undefined))
     content = (
       <Study
         key={route}

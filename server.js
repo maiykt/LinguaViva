@@ -1,8 +1,12 @@
+import { installAdmin } from "./backend/admin.js";
+import { installChapters } from "./backend/chapters.js";
+import { installOcr } from "./backend/ocr.js";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { production, origin, env, guard } from "./backend/config.js";
 import { installIdentity } from "./backend/identity.js";
 import { installServices, installBilling } from "./backend/services.js";
+import { installLessons } from "./backend/lessons.js";
 import { installProgress, grade } from "./backend/progress.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
@@ -27,10 +31,17 @@ if (production) {
   app.set("trust proxy", "loopback");
   app.use(
     helmet({
-      contentSecurityPolicy: { directives: { imgSrc: ["'self'", "data:"] } },
+      contentSecurityPolicy: {
+        directives: {
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
+          workerSrc: ["'self'"],
+          imgSrc: ["'self'", "data:"],
+        },
+      },
     }),
   );
 }
+installOcr(app);
 const expiry = installBilling(app, query);
 app.use(
   "/api",
@@ -149,6 +160,9 @@ function session(res, uid, remember) {
   });
 }
 const verify = installIdentity({ app, query, token, digest, session });
+installAdmin({ app, query, field });
+installChapters(app, expiry);
+installLessons({ app, query, insertPost, field });
 installProgress({ app, query, token });
 installServices(app, expiry);
 app.get("/api/me", (req, res) => res.json(view(req.user)));
@@ -306,13 +320,11 @@ app.post("/api/:action", (req, res) => {
 });
 app.use((err, req, res, next) => {
   const safe = err.constructor === Error && !err.code;
-  res
-    .status(safe ? 400 : 500)
-    .json({
-      error: safe
-        ? err.message
-        : "No se pudo completar la operación. Inténtalo de nuevo.",
-    });
+  res.status(safe ? 400 : 500).json({
+    error: safe
+      ? err.message
+      : "No se pudo completar la operación. Inténtalo de nuevo.",
+  });
 });
 if (process.argv.includes("--dev")) {
   const { createServer } = await import("vite");

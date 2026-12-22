@@ -1,0 +1,46 @@
+.grammar {
+  margin: 22px 0;
+}
+.editor select {
+  min-width: 0;
+  max-width: 100%;
+}
+.editor details label {
+  display: block;
+  margin-top: 12px;
+}
+.editor .panel input,
+.editor .panel textarea {
+  background: white;
+}
+.school h2 {
+  margin-top: 32px;
+}
+@media (min-width: 1281px) {
+  header nav,
+  footer nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  header nav a,
+  footer nav a {
+    font-size: 0.81rem;
+    padding: 6px 10px;
+  }
+  header .logo,
+  header .login {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 600px) {
+  .school .row {
+    flex-wrap: wrap;
+  }
+  .school .grid {
+    grid-template-columns: 1fr;
+  }
+  .editor .row {
+    flex-wrap: wrap;
+  }
+}

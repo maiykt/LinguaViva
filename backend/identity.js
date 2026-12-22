@@ -43,14 +43,12 @@ export function installIdentity({ app, query, token, digest, session }) {
       "Correo inválido",
     );
     const pin = String(randomInt(100000, 1000000));
-    await nodemailer
-      .createTransport(env.SMTP_URL)
-      .sendMail({
-        from: env.MAIL_FROM,
-        to: email,
-        subject: "Código de LinguaViva",
-        text: "Tu código es " + pin + ". Caduca en diez minutos.",
-      });
+    await nodemailer.createTransport(env.SMTP_URL).sendMail({
+      from: env.MAIL_FROM,
+      to: email,
+      subject: "Código de LinguaViva",
+      text: "Tu código es " + pin + ". Caduca en diez minutos.",
+    });
     codes.set(email, { pin, until: Date.now() + 600000, attempts: 0 });
     res.json(true);
   });

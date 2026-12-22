@@ -57,8 +57,8 @@ export function Microphone({ lang, target, onText }) {
     <p>El reconocimiento de voz no está disponible en este navegador.</p>
   );
 }
-export function Practice({ user, features }) {
-  const [course, choose] = useState(1),
+export function Practice({ user, features, initialCourse }) {
+  const [course, choose] = useState(initialCourse),
     [messages, update] = useState([]),
     [text, set] = useState(""),
     [waiting, wait] = useState(false),

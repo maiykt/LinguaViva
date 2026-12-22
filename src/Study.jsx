@@ -247,7 +247,7 @@ export default function Study({ course, unit, test, user, setUser }) {
   return (
     <div className="wrap study">
       <div className="between">
-        <a href="#idiomas">✕</a>
+        <a href={test ? "#idiomas" : "#idioma/" + course}>✕</a>
         <progress max={total} value={n + 1} />
         {n + 1} / {total}
         {test ? (

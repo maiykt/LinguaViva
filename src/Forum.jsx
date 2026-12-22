@@ -2,14 +2,19 @@ import React, { useEffect, useState } from "react";
 import { ThumbsUp, MessageSquare } from "lucide-react";
 import { courses, categories } from "./catalog";
 import { api, go } from "./core";
-export default function Forum({ user }) {
+export default function Forum({ user, focus }) {
   const [posts, set] = useState([]),
     [course, filter] = useState(-1),
     [query, search] = useState(""),
     [category, choose] = useState(-1),
     [popular, sort] = useState(false),
     [newPost, open] = useState(false),
-    [expanded, expand] = useState(4);
+    [expanded, expand] = useState(focus || 4);
+  const [onlyLessons, filterLessons] = useState(false);
+  useEffect(() => {
+    if (focus && posts.length)
+      document.getElementById("post-" + focus)?.scrollIntoView();
+  }, [focus, posts.length]);
   const load = () => api("posts").then(set);
   useEffect(() => {
     load();
@@ -40,10 +45,12 @@ export default function Forum({ user }) {
       choose(-1);
       search("");
       sort(false);
+      filterLessons(false);
     }
   }
   const visible = posts.filter(
     (p) =>
+      (!onlyLessons || p.lessonId) &&
       (course === -1 || course === p.course) &&
       (category === -1 || category === p.category) &&
       [p.title, p.author, p.body, ...p.comments.map((c) => c.body)]
@@ -65,6 +72,11 @@ export default function Forum({ user }) {
       <p className="lead">
         Conecta con estudiantes de todo el mundo, resuelve dudas y abre nuevos
         foros de debate.
+      </p>
+      <p className="panel">
+        Los temas y comentarios son públicos. Administración conserva un
+        registro de lo escrito incluso después de eliminarlo. Evita publicar
+        información privada.
       </p>
       <div className="between filters">
         <input
@@ -127,11 +139,18 @@ export default function Forum({ user }) {
           <option value="1">Más votados</option>
         </select>
       </div>
+      <button
+        className={onlyLessons ? "btn" : "soft"}
+        aria-pressed={onlyLessons}
+        onClick={() => filterLessons(!onlyLessons)}
+      >
+        Solo lecciones compartidas
+      </button>
       <div className="columns">
         <aside>
           {!visible.length && "Sin resultados"}
           {visible.map((p) => (
-            <article key={p.id}>
+            <article id={"post-" + p.id} key={p.id}>
               <div className="between">
                 <div className="row">
                   <b className="code">{p.author[0]}</b>
@@ -147,6 +166,13 @@ export default function Forum({ user }) {
               </div>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
+              {p.lessonId && (
+                <p>
+                  <a className="btn soft" href={"#material/" + p.lessonId}>
+                    Practicar lección →
+                  </a>
+                </p>
+              )}
               {user?.admin && (
                 <button
                   onClick={() =>

@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from "fflate";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -7,6 +8,7 @@ const server = spawn(process.execPath, ["server.js"], {
   env: {
     ...process.env,
     NODE_ENV: "test",
+    ADMIN_USER_ID: "1",
     SMTP_URL: "",
     OPENAI_API_KEY: "",
     PORT: "3094",
@@ -38,7 +40,107 @@ try {
   await field("password", "prueba123");
   await page.locator("form button.btn").click();
   await click("Ir al perfil");
+  await route("idiomas");
+  await page.locator('a[href="#idioma/0"]').click();
+  await page.getByText("Tipos de lección").waitFor();
+  await page.locator('a[href="#practicar/0/0/0"]').click();
+  await page.getByLabel("Respuesta", { exact: true }).fill("Good morning");
+  await click("Comprobar");
+  await page.getByText("¡Correcto!").waitFor();
+  await route("personalizadas/0");
+  const sample = await browser.newPage();
+  await sample.setContent(
+    "<p>Books open new worlds. Reading helps us learn.</p>",
+  );
+  const pdf = await sample.pdf();
+  await sample.setContent(
+    '<p style="font:44px Arial">Books open new worlds.</p>',
+  );
+  const image = await sample.locator("p").screenshot();
+  await sample.setContent(
+    '<img width="600" src="data:image/png;base64,' +
+      image.toString("base64") +
+      '">',
+  );
+  const scan = await sample.pdf();
+  await sample.close();
+  const files = [
+    ["scan.pdf", scan],
+    ["test.pdf", pdf],
+    [
+      "test.docx",
+      zipSync({
+        "word/document.xml": strToU8(
+          "<document><p>Books open new worlds.</p></document>",
+        ),
+      }),
+    ],
+    [
+      "test.epub",
+      zipSync({
+        "book.xhtml": strToU8(
+          "<html><body><p>Books open new worlds.</p></body></html>",
+        ),
+      }),
+    ],
+    ["test.txt", Buffer.from("Books open new worlds. Reading helps us learn.")],
+  ];
+  for (const [name, buffer] of files) {
+    await page.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from(buffer),
+    });
+    await page.getByText("Guardar en mi biblioteca").waitFor();
+    assert.match(
+      await page.getByLabel("Frases de la lección").inputValue(),
+      /Books open new worlds/,
+    );
+  }
+  await page
+    .getByLabel("Explicación gramatical", { exact: true })
+    .fill("El verbo concuerda con el sujeto plural.");
+  await click("+ Añadir ejercicio gramatical");
+  await page
+    .getByLabel("Ejercicio", { exact: true })
+    .fill("Books ___ new worlds.");
+  await page.getByLabel("Solución", { exact: true }).fill("open");
+  await page
+    .getByLabel("Explicación de la respuesta", { exact: true })
+    .fill("El sujeto es plural.");
+  await click("Guardar en mi biblioteca");
+  await page.locator('a[href="#material/1"]').click();
+  await page.locator("textarea[name=body]").fill("Practiquemos juntos");
+  await page.locator("input[type=checkbox]").check();
+  await click("Publicar lección");
+  await click("Practicar lección →");
+  await page.getByLabel("Books ___ new worlds.").fill("open");
+  await click("Comprobar ejercicio");
+  await page.getByText("El sujeto es plural.").waitFor();
+  await click("Completar huecos →");
+  await page.getByLabel("Respuesta", { exact: true }).fill("Books");
+  await click("Comprobar");
+  await page.getByText("¡Correcto!").waitFor();
+  await route("admin");
+  await field("title", "Viaje de prueba");
+  await field("sentences", "We travel together.");
+  await click("Publicar");
+  await click("Editar");
+  await field("title", "Nuestro viaje");
+  await click("Guardar cambios");
+  await page.getByText("Nuestro viaje").waitFor();
+  await click("Noticias y eventos");
+  await field("title", "Día de lectura");
+  await field("body", "Prueba del boletín");
+  await click("Publicar");
+  await page.getByText("Día de lectura").waitFor();
+  await route("noticias");
+  await page.getByText("Prueba del boletín").waitFor();
+  await route("idioma/0");
+  await click("Nuestro viaje");
+  await page.getByText("Dictado →").waitFor();
   await route("leccion/1");
+  await page.locator('a[href="#leccion/1/0"]').click();
   for (const meaning of meanings.slice(0, 10)) {
     await page.locator(".option").filter({ hasText: meaning }).first().click();
     await click("Comprobar respuesta →");
@@ -77,6 +179,12 @@ try {
     "tutor",
     "leccion/1/3",
     "acceso",
+    "admin",
+    "noticias",
+    "idioma/0",
+    "personalizadas",
+    "material/1",
+    "practicar/1/1/2",
   ]) {
     await route(hash);
     assert.ok(
